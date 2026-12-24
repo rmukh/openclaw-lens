@@ -245,6 +245,7 @@
     "dateRangeInvalid": "请输入有效日期。",
     "dateRangeReversed": "结束日期不能早于开始日期。",
     "todayFilter": "今天",
+    "last3d": "近 3 天",
     "last7d": "近 7 天",
     "last30d": "近 30 天",
     "allTime": "全部时间",

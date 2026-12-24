@@ -26,7 +26,7 @@ export function createDemoData(dataDir: string, now = Date.now()): string {
     const sessionTools = session === 0 ? tools : tools.slice(0, session + 2);
     // Include current billable activity even just after midnight on Monday.
     // Anchor the end first so no generated message is in the future.
-    const end = session === 0 || session === 3 ? now : now - (4 - session) * 3_600_000;
+    const end = [now - 2 * 86_400_000, now - 86_400_000, now - 6 * 3_600_000, now][session];
     const start = end - (sessionTools.length * step + 10000);
     const tokens = [1000, 20000, 4000, 8000][session];
     const records: unknown[] = [];

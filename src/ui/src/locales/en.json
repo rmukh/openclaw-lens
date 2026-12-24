@@ -245,6 +245,7 @@
     "dateRangeInvalid": "Enter valid dates.",
     "dateRangeReversed": "The end date must be on or after the start date.",
     "todayFilter": "Today",
+    "last3d": "Last 3 Days",
     "last7d": "Last 7 Days",
     "last30d": "Last 30 Days",
     "allTime": "All Time",
