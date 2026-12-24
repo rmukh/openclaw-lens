@@ -1,4 +1,4 @@
-export type SessionTimeFilter = 'all' | 'today' | '7d' | '30d' | 'custom';
+export type SessionTimeFilter = 'all' | 'today' | '3d' | '7d' | '30d' | 'custom';
 export interface SessionDateRange {
   from?: number;
   to?: number; // Exclusive: midnight after the selected final local calendar day.
@@ -34,7 +34,10 @@ export function sessionDateRange(filter: SessionTimeFilter, start: string, end: 
     date.setHours(0, 0, 0, 0);
     return { from: date.getTime() };
   }
-  if (filter === '7d' || filter === '30d') return { from: now - (filter === '7d' ? 7 : 30) * 86_400_000 };
+  if (filter === '3d' || filter === '7d' || filter === '30d') {
+    const days = filter === '3d' ? 3 : filter === '7d' ? 7 : 30;
+    return { from: now - days * 86_400_000 };
+  }
   if (!start || !end) return { error: 'dateRangeIncomplete' };
   const from = parseLocalDay(start);
   const through = parseLocalDay(end);

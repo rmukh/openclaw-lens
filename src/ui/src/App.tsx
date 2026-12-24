@@ -3,7 +3,7 @@ import {
   BarChart2, List, Activity, Cpu, Timer,
   CalendarClock, Gauge, ShieldAlert, BookOpen, RefreshCw,
   Settings, Users,
-  PlayCircle, Zap, Repeat2, Globe,
+  PlayCircle, Zap, Repeat2, Globe, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -230,6 +230,11 @@ function SidebarGroup({
 
 export default function App() {
   const [refreshing, setRefreshing] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('claw-lens-sidebar-width'));
+    return Number.isFinite(saved) && saved >= 64 && saved <= 420 ? saved : 220;
+  });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('claw-lens-sidebar-collapsed') === 'true');
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
@@ -254,12 +259,28 @@ export default function App() {
     }
   }
 
+  function resizeSidebar(event: React.PointerEvent<HTMLDivElement>) {
+    if (sidebarCollapsed) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const stopResize = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', stopResize);
+    };
+    const onMove = (move: PointerEvent) => {
+      const width = Math.min(420, Math.max(64, move.clientX));
+      setSidebarWidth(width);
+      localStorage.setItem('claw-lens-sidebar-width', String(width));
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', stopResize);
+  }
+
   return (
     <>
     <div className="layout">
       {/* ── Sidebar ── */}
       <nav style={{
-        width: 220,
+        width: sidebarCollapsed ? 48 : sidebarWidth,
         flexShrink: 0,
         background: 'var(--sidebar)',
         display: 'flex',
@@ -269,7 +290,20 @@ export default function App() {
         height: '100vh',
         borderRight: '1px solid var(--border)',
         overflowY: 'auto',
+        transition: 'width .16s ease',
       }}>
+        {sidebarCollapsed ? (
+          <button type="button" aria-label="Expand navigation" title="Expand navigation" onClick={() => { setSidebarCollapsed(false); localStorage.setItem('claw-lens-sidebar-collapsed', 'false'); }} style={{ margin: '12px auto', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 30, height: 30, color: 'var(--muted)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 5, cursor: 'pointer' }}><ChevronRight size={16} /></button>
+        ) : sidebarWidth <= 100 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, padding: '10px 0' }}>
+            <button type="button" aria-label="Collapse navigation" title="Collapse navigation" onClick={() => { setSidebarCollapsed(true); localStorage.setItem('claw-lens-sidebar-collapsed', 'true'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 30, marginBottom: 8, color: 'var(--muted)', background: 'transparent', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer' }}><ChevronLeft size={15} /></button>
+            {navGroups.flatMap(group => group.items).map(({ to, labelKey, icon: Icon }) => (
+              <NavLink key={to} to={(i18n.language === 'zh' ? '/zh' : '') + to} end={to === '/'} title={t(labelKey)} aria-label={t(labelKey)} style={({ isActive }) => ({ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 34, color: isActive ? 'var(--text)' : 'var(--muted)', background: isActive ? 'var(--surface3)' : 'transparent', borderRadius: 'var(--radius-sm)', textDecoration: 'none' })}>
+                {({ isActive }) => <Icon size={16} style={{ opacity: isActive ? 1 : .65 }} />}
+              </NavLink>
+            ))}
+          </div>
+        ) : <>
         {/* Logo */}
         <div style={{
           padding: 'var(--space-5) var(--space-4) var(--space-4)',
@@ -307,6 +341,7 @@ export default function App() {
             >
               <RefreshCw size={13} style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }} />
             </button>
+            <button type="button" aria-label="Collapse navigation" title="Collapse navigation" onClick={() => { setSidebarCollapsed(true); localStorage.setItem('claw-lens-sidebar-collapsed', 'true'); }} style={{ marginLeft: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', width: 25, height: 25, color: 'var(--muted)', background: 'transparent', border: '1px solid var(--border)', borderRadius: 4, cursor: 'pointer', flexShrink: 0 }}><ChevronLeft size={15} /></button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'var(--space-1)' }}>
             <span style={{
@@ -361,8 +396,10 @@ export default function App() {
             <SidebarGroup key={group.labelKey} group={group} defaultOpen={true} />
           ))}
         </div>
+        </>}
 
       </nav>
+      {!sidebarCollapsed && <div role="separator" aria-label="Resize navigation pane" aria-orientation="vertical" onPointerDown={resizeSidebar} style={{ width: 5, flexShrink: 0, cursor: 'col-resize', background: 'var(--border)', touchAction: 'none' }} onPointerEnter={e => { e.currentTarget.style.background = 'var(--C-blue)'; }} onPointerLeave={e => { e.currentTarget.style.background = 'var(--border)'; }} />}
 
       {/* ── Main ── */}
       <main className="main" style={{ display: 'flex', flexDirection: 'column' }}>

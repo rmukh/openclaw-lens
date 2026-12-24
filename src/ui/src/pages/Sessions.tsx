@@ -79,7 +79,7 @@ export default function Sessions() {
   const selectedRowRef = useRef<HTMLTableRowElement | null>(null);
   const shouldAutoScroll = useRef(false);
   const [agentFilter, setAgentFilter] = useState(() => searchParams.get('agent') || '');
-  const [timeFilter, setTimeFilter] = useState<SessionTimeFilter>('all');
+  const [timeFilter, setTimeFilter] = useState<SessionTimeFilter>('3d');
   const [customStart, setCustomStart] = useState(() => localDateInput());
   const [customEnd, setCustomEnd] = useState(() => localDateInput());
   const [sortBy, setSortBy] = useState<SessionSortField>('last_active');
@@ -343,6 +343,7 @@ export default function Sessions() {
           {workspaces.map(workspace => <option key={workspace.value} value={workspace.value}>{workspace.label}</option>)}
         </select>
         <select aria-label={t('sessions.timeRange')} value={timeFilter} onChange={e => setTimeFilter(e.target.value as SessionTimeFilter)}>
+          <option value="3d">{t('sessions.last3d')}</option>
           <option value="today">{t('sessions.todayFilter')}</option>
           <option value="7d">{t('sessions.last7d')}</option>
           <option value="30d">{t('sessions.last30d')}</option>
@@ -386,9 +387,9 @@ export default function Sessions() {
         >
           {sortDirection === 'asc' ? '↑' : '↓'}
         </button>
-        {(agentFilter || workspaceFilter || cronFilter !== 'all' || timeFilter !== 'all' || sortBy !== 'last_active' || sortDirection !== 'desc' || sessionIdFilter) && (
+        {(agentFilter || workspaceFilter || cronFilter !== 'all' || timeFilter !== '3d' || sortBy !== 'last_active' || sortDirection !== 'desc' || sessionIdFilter) && (
           <button
-            onClick={() => { setAgentFilter(''); setWorkspaceFilter(''); setTimeFilter('all'); setCustomStart(localDateInput()); setCustomEnd(localDateInput()); setCronFilter('all'); setSortBy('last_active'); setSortDirection('desc'); setSessionIdFilter(''); }}
+            onClick={() => { setAgentFilter(''); setWorkspaceFilter(''); setTimeFilter('3d'); setCustomStart(localDateInput()); setCustomEnd(localDateInput()); setCronFilter('all'); setSortBy('last_active'); setSortDirection('desc'); setSessionIdFilter(''); }}
             style={{ background: 'none', border: '1px solid var(--border)', color: 'var(--muted)', padding: 'var(--space-1) var(--space-2)', cursor: 'pointer', fontSize: 12, letterSpacing: '.08em', textTransform: 'uppercase' }}
           >
             {t('common.clear')}
